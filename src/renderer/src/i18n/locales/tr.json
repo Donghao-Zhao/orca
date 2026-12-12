@@ -7507,8 +7507,7 @@
             "refreshing": "Yenileniyor…",
             "apiSpendTokens": "{{tokens}} tok",
             "apiKeyEstimate": "API anahtarı · tahm.",
-            "apiSpendToday": "bugün {{value}}",
-            "showingMachine": "{{machine}} kullanımı gösteriliyor"
+            "apiSpendToday": "bugün {{value}}"
           },
           "RemoteServerUpdateStatusSegment": {
             "updating": "{{value0}}/{{value1}} güncelleniyor",
@@ -7709,9 +7708,15 @@
           "UsageOptionsMenu": {
             "title": "Kullanım seçenekleri",
             "machine": "Makine",
-            "currentWorkspace": "Mevcut çalışma alanı",
             "unreachable": "Ulaşılamıyor",
             "show": "Göster"
+          },
+          "UsageMachineSwitcher": {
+            "activeBadge": "Active",
+            "filterPlaceholder": "Filter machines…",
+            "localActive": "Local · Active",
+            "localBadge": "Local",
+            "noMachines": "No matching machines"
           }
         }
       },
