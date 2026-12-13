@@ -27,6 +27,8 @@ export type DocPreviewGrantRequest = {
   entryRelativePath: string
   /** Browser page the reader is opening the document in; main registers the guest under it. */
   browserPageId: string
+  /** Opened by a person's gesture, so reads may wake an idle relayed WSL host. */
+  wake?: boolean
 }
 
 export type DocPreviewGrantResult = { grantId: string; url: string }
@@ -67,7 +69,8 @@ export function registerDocPreviewGrantHandlers(ipc: IpcHandleRegistrar = ipcMai
         requestBase: request.requestBase,
         root: request.root,
         entryRelativePath: request.entryRelativePath,
-        browserPageId: request.browserPageId
+        browserPageId: request.browserPageId,
+        wake: request.wake === true
       })
       return {
         grantId: grant.id,
