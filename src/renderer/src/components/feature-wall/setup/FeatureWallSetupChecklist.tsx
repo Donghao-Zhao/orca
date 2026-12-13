@@ -249,6 +249,7 @@ function DefaultAgentAction(): React.JSX.Element {
         selectedAgent={selectedAgent}
         onSelect={handleSelectAgent}
         detectedSet={detectedSet}
+        disabledTuiAgents={settings?.disabledTuiAgents}
         isDetecting={isDetectingAgents}
         yoloPermissions={savedYoloPermissions(settings)}
         onYoloPermissionsChange={handleYoloPermissionsChange}

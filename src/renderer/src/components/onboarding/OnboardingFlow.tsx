@@ -253,6 +253,7 @@ export default function OnboardingFlow({
                   selectedAgent={flow.selectedAgent}
                   onSelect={flow.setSelectedAgent}
                   detectedSet={flow.detectedSet}
+                  disabledTuiAgents={flow.settings?.disabledTuiAgents}
                   isDetecting={flow.isDetectingAgents}
                   yoloPermissions={flow.yoloPermissions}
                   onYoloPermissionsChange={flow.setYoloPermissions}

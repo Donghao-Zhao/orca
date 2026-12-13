@@ -5,6 +5,7 @@ import { getAgentCatalog, type AgentCatalogEntry } from '@/lib/agent-catalog/age
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { normalizeDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { nativeChatPreferenceFor } from '../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import { i18n } from '@/i18n/i18n'
@@ -37,6 +38,7 @@ type AgentStepProps = {
   // Record whether the click came from the details disclosure for onboarding_agent_picked telemetry.
   onSelect: (agent: TuiAgent, fromCollapsedSection: boolean) => void
   detectedSet: Set<TuiAgent>
+  disabledTuiAgents?: readonly TuiAgent[] | null
   isDetecting: boolean
   chatAgents?: readonly TuiAgent[]
   chatDetected?: readonly TuiAgent[] | null
@@ -52,6 +54,7 @@ export function AgentStep({
   selectedAgent,
   onSelect,
   detectedSet,
+  disabledTuiAgents,
   isDetecting,
   chatAgents = NO_CHAT_AGENTS,
   chatDetected = null,
@@ -60,7 +63,10 @@ export function AgentStep({
   onYoloPermissionsChange
 }: AgentStepProps) {
   const t = useTranslate()
-  const agentCatalog = getAgentCatalog()
+  const disabledSet = new Set(normalizeDisabledTuiAgents(disabledTuiAgents))
+  const agentCatalog = getAgentCatalog().filter(
+    (agent) => !disabledSet.has(agent.id) || agent.id === selectedAgent
+  )
   const gridFades = useScrollEdgeFades<HTMLElement>()
   const chatMode = agentSurface === 'chat'
   // Chat runs only on native installs; an agent found only in WSL opens in a terminal.
