@@ -18,6 +18,7 @@ type FakeHost = {
     version?: string
     failurePhase?: 'download' | 'install'
     message?: string
+    delayedUpdate?: { version: string; releasedAt: string; availableAt: string; delayDays: number }
   }
   ssh: string[]
   lastInstallParams?: unknown
@@ -137,6 +138,32 @@ describe('Orca update store: the newest answer wins', () => {
       message: 'Rolled back after failed candidate health check',
       failurePhase: 'install',
       version: '2.0.0'
+    })
+  })
+
+  it('publishes not-available transitions when delayedUpdate appears or clears', async () => {
+    const { host, rpc } = computer('h-delayed')
+    const delayedUpdate = {
+      version: '2.0.0',
+      releasedAt: '2026-12-10T00:00:00Z',
+      availableAt: '2026-12-17T00:00:00Z',
+      delayDays: 7
+    }
+    host.status = { state: 'not-available' }
+    await readHostOrcaUpdate(rpc, 'h-delayed')
+    expect(readHostOrcaUpdateState('h-delayed').snapshot?.status).toEqual({
+      state: 'not-available'
+    })
+    host.status = { state: 'not-available', delayedUpdate }
+    await readHostOrcaUpdate(rpc, 'h-delayed')
+    expect(readHostOrcaUpdateState('h-delayed').snapshot?.status).toEqual({
+      state: 'not-available',
+      delayedUpdate
+    })
+    host.status = { state: 'not-available' }
+    await readHostOrcaUpdate(rpc, 'h-delayed')
+    expect(readHostOrcaUpdateState('h-delayed').snapshot?.status).toEqual({
+      state: 'not-available'
     })
   })
 })
