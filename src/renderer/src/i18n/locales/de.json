@@ -34537,6 +34537,7 @@
     "browseOnlineLabel": "Community-Übersetzungen auf orca.dev durchsuchen (öffnet sich im Browser)"
   },
   "agentCliUpdate": {
+    "initialTitle": "Aktualisierung",
     "deniedRetry": "Host hat den erneuten Versuch abgelehnt",
     "notices": "Hinweise zu automatischen Updates",
     "desktop": "Auf diesem Desktop",
@@ -34544,7 +34545,11 @@
     "failTitle": "CLI-Updates fehlgeschlagen",
     "retryTitle": "Update wird wiederholt",
     "retrying": "Neuer Versuch…",
+    "updatedTotal_one": "{{n}} aktualisiert",
+    "updatedTotal_other": "{{n}} aktualisiert",
     "updatedTotal": "{{n}} aktualisiert",
+    "failedTotal_one": "{{n}} fehlgeschlagen",
+    "failedTotal_other": "{{n}} fehlgeschlagen",
     "failedTotal": "{{n}} fehlgeschlagen",
     "done": "Fertig",
     "restore": "Hinweise aktivieren",

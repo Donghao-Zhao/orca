@@ -45,6 +45,8 @@
     "cursorProduct": "Cursor CLI",
     "devinProduct": "Devin CLI",
     "dshProduct": "DeepSeek Harness",
+    "failedTotal_one": "{{n}} failed",
+    "failedTotal_other": "{{n}} failed",
     "gooseProduct": "Goose CLI",
     "grokProduct": "Grok Build",
     "hermesProduct": "Hermes Agent",
@@ -62,7 +64,9 @@
     "toastFailedCount_one": "{{count}} update failed",
     "toastFailedCount_other": "{{count}} updates failed",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
-    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs"
+    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
+    "updatedTotal_one": "{{n}} updated",
+    "updatedTotal_other": "{{n}} updated"
   },
   "agentLaunch": {
     "opencode": {

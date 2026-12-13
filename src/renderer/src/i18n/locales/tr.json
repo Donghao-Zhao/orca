@@ -34564,6 +34564,7 @@
     "sendReport": "Raporu gönder"
   },
   "agentCliUpdate": {
+    "initialTitle": "Güncelleniyor",
     "deniedRetry": "Ana makine yeniden denemeyi reddetti",
     "notices": "Otomatik güncelleme bildirimleri",
     "desktop": "Bu masaüstünde",
@@ -34571,7 +34572,11 @@
     "failTitle": "CLI güncellemeleri başarısız",
     "retryTitle": "Güncelleme yeniden deneniyor",
     "retrying": "Yeniden deneniyor…",
+    "updatedTotal_one": "{{n}} güncellendi",
+    "updatedTotal_other": "{{n}} güncellendi",
     "updatedTotal": "{{n}} güncellendi",
+    "failedTotal_one": "{{n}} başarısız",
+    "failedTotal_other": "{{n}} başarısız",
     "failedTotal": "{{n}} başarısız",
     "done": "Bitti",
     "restore": "Bildirimleri aç",
