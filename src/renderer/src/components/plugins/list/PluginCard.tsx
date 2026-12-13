@@ -113,7 +113,7 @@ export function PluginCard({
             />
           ) : null}
         </div>
-        <p className="h-4 truncate text-xs text-muted-foreground">
+        <p className="min-h-4 truncate text-xs text-muted-foreground">
           {publisher}
           {metaDetail ? (
             <span data-plugin-meta-detail="">

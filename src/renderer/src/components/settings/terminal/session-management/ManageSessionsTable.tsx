@@ -116,12 +116,19 @@ export function ManageSessionsTable({
         </div>
       ) : (
         <div className="max-h-[360px] overflow-y-auto scrollbar-sleek">
-          <table className="w-full text-xs">
+          <table className="w-full table-fixed text-xs">
+            <colgroup>
+              <col className="w-7" />
+              <col className="w-[45%]" />
+              <col />
+              <col className="w-11" />
+            </colgroup>
             <tbody>
               {sessions.map((session) => {
                 const dotClass = session.isAlive ? 'bg-emerald-500' : 'bg-muted-foreground/40'
                 const tabId = ptyIdToTabId.get(session.sessionId) ?? null
                 const rowClickable = tabId !== null
+                const workspaceLabel = formatWorkspace(session)
                 return (
                   <tr
                     key={session.sessionId}
@@ -134,30 +141,28 @@ export function ManageSessionsTable({
                         ? t(
                             'auto.components.settings.ManageSessionsSection.2896a50f50',
                             'Go to terminal {{value0}}',
-                            { value0: formatWorkspace(session) }
+                            { value0: workspaceLabel }
                           )
                         : undefined
                     }
                   >
-                    <td className="px-3 py-1.5">
+                    <td className="py-1.5 pl-3 pr-1">
                       <span
                         className={`block size-1.5 rounded-full ${dotClass}`}
                         aria-label={formatState(session)}
                         title={formatState(session)}
                       />
                     </td>
-                    <td className="px-3 py-1.5">
-                      <span className="truncate font-mono font-medium">
-                        {formatWorkspace(session)}
-                      </span>
+                    <td className="px-2 py-1.5" title={workspaceLabel}>
+                      <span className="block truncate font-mono font-medium">{workspaceLabel}</span>
                     </td>
                     <td
-                      className="px-3 py-1.5 font-mono text-[11px] text-muted-foreground"
+                      className="px-2 py-1.5 font-mono text-[11px] text-muted-foreground"
                       title={session.sessionId}
                     >
-                      <span className="block max-w-[280px] truncate">{session.sessionId}</span>
+                      <span className="block truncate">{session.sessionId}</span>
                     </td>
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="py-1.5 pl-1 pr-3 text-right">
                       <Button
                         variant="ghost"
                         size="icon-xs"
