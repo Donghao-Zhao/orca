@@ -184,7 +184,6 @@ export function AntigravityAgyAccountRows({
     state &&
     !state.currentAccount &&
     state.agyUnifiedLogin &&
-    state.chatUsesAgy &&
     !state.chatAgySignedOut
   ) {
     cards.push(<AntigravityAgySignedInCard key="current" error={currentError} />)

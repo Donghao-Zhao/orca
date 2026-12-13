@@ -128,10 +128,9 @@ export async function withAntigravityChatBackend(
   )
   const installed = input ? { agyInstalled: isAbsolute(input.command) } : {}
   // A cold agy check takes seconds; the rows don't wait for it, and a later refresh shows it.
-  const routeRead = hostChatRoute(runtime, input ?? undefined)
   const [route, adc, unified] = await Promise.all([
     withTimeout(
-      routeRead.catch(() => ({
+      hostChatRoute(runtime, input ?? undefined).catch(() => ({
         agy: 'unknown' as const,
         orcaHome: false
       })),
@@ -143,31 +142,30 @@ export async function withAntigravityChatBackend(
       CHAT_BACKEND_WAIT_MS,
       false
     ),
-    // A login these rows can't read may be agy's unified one, asked after the route's own read.
+    // Independent of the chat check: agy holds this login while probing or when chats use a key.
     withTimeout(
-      routeRead
-        .then((found) =>
-          input && !found.orcaHome && state.currentAccount === null
-            ? antigravityAgyUnifiedLogin(input)
-            : false
-        )
-        .catch(() => false),
+      input && state.currentAccount === null
+        ? antigravityAgyUnifiedLogin(input).catch(() => false)
+        : Promise.resolve(false),
       CHAT_BACKEND_WAIT_MS,
       false
     )
   ])
-  const withAdc: AntigravityAccountState = adc ? { ...state, agyAdcAuth: true } : state
+  const base: AntigravityAccountState = {
+    ...state,
+    ...installed,
+    ...(adc ? { agyAdcAuth: true } : {}),
+    ...(unified ? { agyUnifiedLogin: true } : {})
+  }
   if (route === null) {
-    return { ...withAdc, ...installed }
+    return base
   }
   const agy = route.orcaHome ? false : route.agy
   const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion() : null
   return {
-    ...withAdc,
-    ...installed,
+    ...base,
     chatUsesAgy: agy === 'signedIn',
     chatAgySignedOut: agy === 'signedOut',
-    ...(unified ? { agyUnifiedLogin: true } : {}),
     ...(route.orcaHome ? { chatKeyOnAgy: true } : {}),
     ...(version ? { chatAgyVersion: version } : {})
   }

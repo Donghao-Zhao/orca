@@ -130,6 +130,15 @@ export const unifiedLoginUnchecked = defineFixture({
   render: () => rows(unifiedLogin, { signIn: signInControls() })
 })
 
+export const unifiedLoginWithApiKey = defineFixture({
+  width,
+  render: () =>
+    rows(
+      { ...unifiedLogin, chatUsesAgy: false, chatAgySignedOut: false, chatKeyOnAgy: true },
+      { signIn: signInControls() }
+    )
+})
+
 export const notSignedInSignInFailed = defineFixture({
   width,
   render: () =>
