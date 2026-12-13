@@ -190,6 +190,8 @@ export function prepareAntigravitySessionStore(input: {
   env?: NodeJS.ProcessEnv
   isGoogleLogin: boolean
   clearOverrideAuthState: boolean
+  /** Whether this launch restored a selected saved account as agy's legacy login. */
+  savedAccount?: boolean
   resumeNativeId?: string
   sourceSlotDir?: string
   moveSource?: boolean
@@ -246,7 +248,8 @@ export function prepareAntigravitySessionStore(input: {
       slotDir,
       input.userHome,
       input.isGoogleLogin,
-      input.env
+      input.env,
+      { savedAccount: input.savedAccount }
     )
     if (login === 'pending') {
       throw new Error('Antigravity is switching accounts; try again in a moment.')

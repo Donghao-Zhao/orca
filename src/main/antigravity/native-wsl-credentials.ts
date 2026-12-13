@@ -5,6 +5,7 @@ import { runWslProcess, type WslSpec } from '../wsl/execution/wsl-runner'
 import { parseAntigravityNativeCredential } from './native-credential-codec'
 import { markPublishedError } from './native-file-credential-stage'
 import type { AntigravityCredentialBackend } from './native-account-service'
+import { AGY_UNIFIED_SESSION_FLAG } from './agy-unified-session'
 
 const CONFLICT =
   'The native Antigravity credential changed during selection; refresh before retrying.'
@@ -40,10 +41,13 @@ printf 'present:%s\\n' "$encoded" | tr -d '\\n'
 
 // Why: agy does not honor locks, so the hash check must cover the file the publish replaces.
 // $1 is the sha256 of the login the switch read (- when none existed); $2 is the new login's.
+// Publishing a login makes it agy's: a unified session flag beside it would make agy ignore it for
+// an `agy login` session, in the guest's terminals and in every home Orca copies agy's login into.
 const WRITE_SCRIPT = `
 set -eu
 f=${FILE}
 digest() { sha256sum < "$1" | cut -d ' ' -f 1; }
+drop_flag() { rm -f -- "\${f%/*}/${AGY_UNIFIED_SESSION_FLAG}" 2>/dev/null || true; }
 ${HEAL}
 current=-
 if [ -e "$f" ] || [ -L "$f" ]; then
@@ -67,6 +71,7 @@ cat > "$tmp"
 chmod 600 "$tmp"
 if [ "$current" = - ]; then
   ln -T -- "$tmp" "$f" 2>/dev/null || exit ${CONFLICT_EXIT}
+  drop_flag
   exit 0
 fi
 # Why: probes hard-link support, so a filesystem without it fails before the live file moves.
@@ -79,6 +84,7 @@ moved=1
 [ "$(digest "$displaced")" = "$1" ] || exit ${CONFLICT_EXIT}
 ln -T -- "$tmp" "$f" 2>/dev/null || exit ${CONFLICT_EXIT}
 published=1
+drop_flag
 `
 
 type WslCredentialDeps = {

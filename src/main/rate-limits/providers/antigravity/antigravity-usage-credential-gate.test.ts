@@ -9,6 +9,8 @@ import {
 } from '../../../antigravity/agy-credential-presence'
 import { getProviderUsageErrorMessage } from '../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { fetchAntigravityRateLimits } from './antigravity-usage-fetcher'
+import { checkWslAntigravityUsageCredentials } from './antigravity-usage-credential-gate'
+import { spawnSync } from 'node:child_process'
 
 vi.mock('../../../antigravity/native-file-credentials', () => ({
   antigravityUsesFileStoreAsync: vi.fn(async () => false)
@@ -183,6 +185,42 @@ it.skipIf(process.platform === 'win32')(
 
       expect(limits.status).toBe('ok')
       expect(limits.weekly?.usedPercent).toBe(34)
+    } finally {
+      await rm(home, { recursive: true, force: true })
+    }
+  }
+)
+
+it.skipIf(process.platform === 'win32')(
+  "counts agy's unified token as a WSL login, and neither token as signed out",
+  async () => {
+    const home = await mkdtemp(path.join(tmpdir(), 'agy-wsl-unified-'))
+    const root = path.join(home, '.gemini', 'antigravity-cli')
+    // Runs the guest check in a local POSIX shell with this home standing in for the distro's.
+    const check = () =>
+      checkWslAntigravityUsageCredentials({
+        distro: 'Ubuntu',
+        wslLabel: 'Ubuntu',
+        now: () => 1_700_000_000_000,
+        runWsl: async (spec) => {
+          const run = spawnSync('sh', ['-c', spec.script ?? 'exit 2'], {
+            env: { ...process.env, HOME: home }
+          })
+          return {
+            environmentResolved: true,
+            code: run.status,
+            stdout: '',
+            stderr: '',
+            timedOut: false
+          }
+        }
+      })
+    try {
+      await mkdir(root, { recursive: true })
+      expect((await check())?.usageMetadata?.failureKind).toBe('missing-credentials')
+      await writeFile(path.join(root, 'antigravity-oauth-token-unified'), '{}', { mode: 0o600 })
+      await writeFile(path.join(root, 'antigravity-oauth-token-unified-session'), '')
+      expect(await check()).toBeNull()
     } finally {
       await rm(home, { recursive: true, force: true })
     }
