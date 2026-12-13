@@ -103,8 +103,13 @@ type RelayedCall = {
   /** Refused unless it names the runtime this host last answered with. */
   expectedEnvironmentRuntimeId?: string
   background?: boolean
+  /** A person asked for it: it may wake a host its machine stopped idle. Untagged calls may too
+   *  today; a call marked wake keeps that once untagged ones turn passive. */
+  wake?: boolean
   orchestrationRequestId?: string
   signal?: AbortSignal
+  /** Called once the request is on the machine's socket. */
+  onDispatched?: () => void
 }
 
 export async function callRelayedWslHost<TResult = unknown>(
@@ -158,7 +163,11 @@ export async function callRelayedWslHost<TResult = unknown>(
       ...(orchestrationRequestId ? { orchestrationRequestId } : {})
     },
     call.signal,
-    { idlePassive: call.background, responseTimeoutMs: call.responseTimeoutMs }
+    {
+      idlePassive: call.background,
+      responseTimeoutMs: call.responseTimeoutMs,
+      onDispatched: call.onDispatched
+    }
   )
   noteRelayedWslHostAnswer(target, environment.runtimeId, method, response)
   return machineRefusalForThisClient(response, environment)
